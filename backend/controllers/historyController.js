@@ -1,94 +1,118 @@
 const Review = require("../models/Review");
 const mongoose = require("mongoose");
 
-// Get all reviews
+// Get current user's review history
 const getAllReviews = async (req, res) => {
+
     try {
-        const reviews = await Review.find()
+
+        const reviews = await Review.find({
+            sessionId: req.sessionId
+        })
             .sort({ createdAt: -1 })
             .limit(50);
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             count: reviews.length,
             data: reviews
         });
 
     } catch (error) {
-        res.status(500).json({
+
+        return res.status(500).json({
             success: false,
             message: "Unable to fetch reviews"
         });
     }
 };
 
+
 // Get a specific review
 const getReviewById = async (req, res) => {
+
     try {
+
         const { id } = req.params;
 
         if (!mongoose.isObjectIdOrHexString(id)) {
+
             return res.status(400).json({
                 success: false,
                 message: "Invalid review ID"
             });
         }
 
-        const review = await Review.findById(id);
+        const review = await Review.findOne({
+            _id: id,
+            sessionId: req.sessionId
+        });
 
         if (!review) {
+
             return res.status(404).json({
                 success: false,
                 message: "Review not found"
             });
         }
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             data: review
         });
 
     } catch (error) {
-        res.status(500).json({
+
+        return res.status(500).json({
             success: false,
             message: "Unable to fetch review"
         });
     }
 };
 
-// Delete a review
+
+// Delete current user's review
 const deleteReview = async (req, res) => {
+
     try {
+
         const { id } = req.params;
 
         if (!mongoose.isObjectIdOrHexString(id)) {
+
             return res.status(400).json({
                 success: false,
                 message: "Invalid review ID"
             });
         }
 
-        const review = await Review.findByIdAndDelete(id);
+        const review = await Review.findOneAndDelete({
+            _id: id,
+            sessionId: req.sessionId
+        });
 
         if (!review) {
+
             return res.status(404).json({
                 success: false,
                 message: "Review not found"
             });
         }
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: "Review deleted successfully"
         });
 
     } catch (error) {
-        res.status(500).json({
+
+        return res.status(500).json({
             success: false,
             message: "Unable to delete review"
         });
     }
 };
+
 
 module.exports = {
     getAllReviews,

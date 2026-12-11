@@ -2,6 +2,12 @@ const mongoose = require("mongoose");
 
 const reviewSchema = new mongoose.Schema({
 
+    sessionId: {
+        type: String,
+        required: true,
+        select: false
+    },
+
     language: {
         type: String,
         required: true
@@ -51,6 +57,12 @@ const reviewSchema = new mongoose.Schema({
 
 }, {
     timestamps: true
+});
+
+// Improve session-based history queries
+reviewSchema.index({
+    sessionId: 1,
+    createdAt: -1
 });
 
 const Review = mongoose.model("Review", reviewSchema);
